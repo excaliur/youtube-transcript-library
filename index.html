@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcript Library</title>
+<style>
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1b2522;--dim:#5b6964;--line:#d9e0dd;--accent:#0b6b57;--on:#fff;--soft:#e3efeb;--mark:#ffe69a;--bad:#a3341f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--panel:#1a2220;--ink:#e6edea;--dim:#9aa9a3;--line:#2d3936;--accent:#6fd0b6;--on:#0d1a16;--soft:#22332e;--mark:#6b5410;--bad:#f0937f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template:auto auto 1fr/250px minmax(320px,1fr) minmax(360px,1.15fr);background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=search],input[type=number],textarea{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 10px;width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 8px 0 0}
+#add{display:flex;flex:1;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#source{flex:1 1 260px;width:auto}
+#add label{display:flex;gap:5px;align-items:center;color:var(--dim);white-space:nowrap}
+#limit{width:76px}
+#job{grid-column:1/-1;padding:9px 18px;background:var(--soft);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#job[hidden]{display:none}
+#old{position:fixed;bottom:0;left:0;right:0;z-index:2;padding:12px 18px;background:var(--panel);border-top:2px solid var(--bad);font-weight:600}
+#job progress{width:180px;accent-color:var(--accent)}
+#job details{flex-basis:100%;color:var(--dim);font-size:13px}
+.err{color:var(--bad)}
+nav,#list,#reader{overflow-y:auto;min-height:0;grid-row:3}
+nav{padding:14px 10px;border-right:1px solid var(--line)}
+nav h2{font-size:13px;color:var(--dim);margin:16px 8px 4px;font-weight:600}
+nav h2:first-child{margin-top:0}
+nav button.item{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:6px 8px}
+nav button.item:hover,nav button.item[aria-pressed=true]{background:var(--soft)}
+nav button.item[aria-pressed=true]{font-weight:600}
+nav .n,.meta{color:var(--dim);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+#list{border-right:1px solid var(--line);padding:14px}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;color:var(--dim);font-size:13px}
+#bar span:first-child{margin-right:auto}
+#bar button{padding:3px 9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.card.on{border-color:var(--accent)}
+.card button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px}
+.card .top{display:flex}
+.card .top label{padding:12px 0 0 12px;cursor:pointer}
+.card input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.card b{font-weight:600;display:block;line-height:1.35}
+.card>button.hit{border-top:1px solid var(--line);padding:7px 12px;font-size:14px;border-radius:0}
+.card button:hover{background:var(--soft)}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+time{color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+.tag{background:var(--soft);border-radius:4px;padding:1px 6px;font-size:12px;margin-right:4px}
+#reader{padding:22px 28px}
+#reader h2{font-size:21px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+#reader .tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#reader .fields{display:grid;gap:8px;margin-bottom:20px}
+#reader .fields label{font-size:13px;color:var(--dim)}
+#reader p{margin:0;padding:7px 8px;display:grid;grid-template-columns:62px 1fr;max-width:72ch;font-size:16px;line-height:1.6;border-radius:6px}
+#reader p.now{background:var(--soft)}
+#reader p a{color:var(--accent);font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums;text-decoration:none}
+#reader p a:hover{text-decoration:underline}
+details.sum{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:0 0 20px;max-width:72ch}
+details.sum summary{cursor:pointer;padding:9px 12px;font-weight:600}
+details.sum>div{padding:0 12px 12px;line-height:1.6;white-space:pre-line}
+details.sum button{margin-top:10px;display:block}
+details.sum code{background:var(--soft);padding:2px 6px;border-radius:4px;user-select:all}
+#player{position:sticky;top:-22px;z-index:1;background:var(--bg);padding:10px 0;margin-bottom:10px}
+#player[hidden]{display:none}
+#player iframe{display:block;width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#tidy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px;color:var(--dim);font-size:13px}
+#tidy>div{flex-basis:100%;white-space:pre-line}
+#tidy code{background:var(--soft);padding:2px 6px;border-radius:4px;user-select:all}
+.empty{color:var(--dim);max-width:44ch;margin:40px auto;text-align:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:90vw}
+#toast:empty{display:none}
+@media(max-width:1000px){body{display:block;height:auto}nav,#list{border-right:0;border-bottom:1px solid var(--line)}nav{max-height:240px}#reader{padding:18px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transcript Library</h1>
+  <form id="add">
+    <input type="text" id="source" aria-label="YouTube link" placeholder="Paste a channel, playlist or video link" required>
+    <label><input type="checkbox" value="videos" checked>Videos</label>
+    <label><input type="checkbox" value="shorts">Shorts</label>
+    <label><input type="checkbox" value="streams">Live</label>
+    <label>Newest <input type="number" id="limit" min="1" placeholder="all"></label>
+    <button class="main" id="go">Import</button>
+  </form>
+</header>
+<div id="job" hidden role="status"></div>
+<div id="old" class="err" hidden role="alert">This app was updated but the old version is still running. Before importing, close the Terminal window it runs in, then open the app again. Your library is not affected.</div>
+<nav id="nav" aria-label="Filters"></nav>
+<section id="list" aria-label="Videos">
+  <input type="search" id="q" aria-label="Search transcripts" placeholder='Search every transcript. "Quotes" for exact phrases'>
+  <div id="bar"></div>
+  <div id="results"></div>
+</section>
+<main id="reader"><p class="empty" style="display:block">Pick a video to read its transcript here.</p></main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+// Build elements with text nodes only, so titles and captions can never inject HTML.
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k.startsWith('on')||k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==''));return e}
+const stamp=s=>{s=s||0;const h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(s%60)}`:`${m}:${p(s%60)}`};
+let state={channels:[],tags:[]},filter={},picked=new Set(),total=0,open=null,shown=[],searchNo=0,toastTimer;
+function toast(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',5000)}
+async function api(path,body){
+  const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}).catch(()=>{throw Error('The app has closed. Start it again from the Library icon.')});
+  const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error),{setup:d.setup});return d}
+const act=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message)}};
+
+function drawNav(){
+  const item=(label,n,on,go)=>el('button',{className:'item',ariaPressed:String(on),onclick:go},el('span',{},label),el('span',{className:'n'},String(n)));
+  const pick=f=>()=>{filter=f;drawNav();search()};
+  $('#nav').replaceChildren(
+    item('All videos',state.channels.reduce((a,c)=>a+c.videos,0),!filter.channel&&!filter.tag,pick({})),
+    el('h2',{},'Channels'),...state.channels.map(c=>item(c.title,c.videos,filter.channel===c.id,pick({channel:c.id}))),
+    ...(state.tags.length?[el('h2',{},'Tags'),...state.tags.map(t=>item(t.tag,t.videos,filter.tag===t.tag,pick({tag:t.tag})))]:[]));
+}
+// Copy and Download act on the ticked videos, or on everything listed when none are ticked.
+function bundle(copy){
+  const c=state.channels.find(c=>c.id===filter.channel),q=$('#q').value.trim();
+  return api('bundle',{copy,...(picked.size?{ids:[...picked],name:'Selected'}:{q,...filter,name:[c?.title,filter.tag,q].filter(Boolean).join(' ')||'All'})})}
+const told=r=>`${r.videos} transcript${r.videos===1?'':'s'}`+(r.skipped?` (${r.skipped} without captions left out)`:'');
+const copyMany=act(async()=>{
+  // Safari only allows copying if it starts during the click, so hand it a promise.
+  let r;const text=bundle(true).then(x=>(r=x).text);
+  if(window.ClipboardItem&&navigator.clipboard.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':text.then(t=>new Blob([t],{type:'text/plain'}))})]).catch(async e=>{await text;throw e});
+  else await navigator.clipboard.writeText(await text);
+  toast(`Copied ${told(r)}.`+(r.tokens>30000?' That is a lot to paste, so Download may work better.':''))});
+const downloadMany=act(async()=>{
+  const r=await bundle(false),data=r.zip?Uint8Array.from(atob(r.zip),c=>c.charCodeAt(0)):r.text;
+  const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:r.zip?'application/zip':'text/markdown'})),download:r.name});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast(`Downloaded ${told(r)}`+(r.parts>1?`, split into ${r.parts} files so Claude can read each one`:''))});
+function drawBar(){
+  const c=state.channels.find(c=>c.id===filter.channel);
+  $('#bar').replaceChildren(...[
+    el('span',{},picked.size?`${picked.size} selected`:`${total} video${total===1?'':'s'}`),
+    picked.size&&el('button',{onclick:()=>{picked.clear();document.querySelectorAll('.card input').forEach(x=>x.checked=false);drawBar()}},'Clear'),
+    total>0&&el('button',{onclick:copyMany},picked.size?`Copy ${picked.size}`:'Copy all'),
+    total>0&&el('button',{title:'One Markdown file, ready to give to Claude',onclick:downloadMany},picked.size?`Download ${picked.size}`:'Download all'),
+    state.channels.some(x=>x.kinds)&&(!c||c.kinds)&&!filter.tag&&el('button',{onclick:act(async()=>{await api('update',{channel:filter.channel??null});poll()})},'Get new videos'),
+    c&&el('button',{onclick:act(async()=>{if(!confirm(`Remove ${c.title} and its ${c.videos} videos, with your notes and tags, from the library? This can't be undone.`))return;await api('remove',{channel:c.id});filter={};await refresh()})},'Remove channel')].filter(Boolean));
+}
+function marked(text){ // \x01..\x02 wrap matches; trim long lead-ins
+  const i=text.indexOf('\x01');if(i>90)text='…'+text.slice(i-70);
+  if(text.length>300)text=text.slice(0,300)+'…';
+  return text.split('\x01').flatMap((s,n)=>{if(!n)return[s];const[a,...b]=s.split('\x02');return[el('mark',{},a),b.join('')]})}
+function card(v){
+  const info=[v.channel,v.published,stamp(v.duration),v.status==='none'?'no captions':null,v.hit_count>v.hits.length?`${v.hit_count} matches`:null].filter(Boolean).join(' · ');
+  const d=el('div',{className:'card'+(open===v.id?' on':'')},
+    el('div',{className:'top'},v.status==='ok'?el('label',{},el('input',{type:'checkbox',checked:picked.has(v.id),ariaLabel:'Select '+v.title,onchange:e=>{e.target.checked?picked.add(v.id):picked.delete(v.id);drawBar()}})):null,
+    el('button',{onclick:()=>read(v.id)},el('b',{},v.title),el('span',{className:'meta'},info),v.tags.length?el('div',{},v.tags.map(t=>el('span',{className:'tag'},t))):null)),
+    v.hits.map(h=>el('button',{className:'hit',onclick:()=>read(v.id,h.start)},el('time',{},stamp(h.start)),' ',marked(h.text))));
+  d.dataset.id=v.id;return d}
+const search=act(async more=>{
+  const no=++searchNo,p=new URLSearchParams({q:$('#q').value,offset:more===true?shown.length:0,...filter});
+  const r=await api('search?'+p);if(no!==searchNo)return;
+  shown=more===true?shown.concat(r.videos):r.videos;total=r.total;drawBar();
+  $('#results').replaceChildren(...shown.map(card),
+    shown.length<r.total?el('button',{onclick:()=>search(true)},'Show more'):'',
+    shown.length?'':el('div',{className:'empty'},state.channels.length?'Nothing matches. Try fewer words, or a different channel.':'Your library is empty. Paste a YouTube link above and press Import. For a big channel, try the newest 20 first.'));
+});
+const read=act(async(id,at)=>{
+  const v=await api('video?id='+id);open=id;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  const tags=el('input',{type:'text',id:'tags',value:v.tags.join(', '),placeholder:'marketing, hooks'});
+  const note=el('textarea',{id:'note',rows:2,value:v.note,placeholder:'What is this useful for?'});
+  const save=act(async()=>{await api('meta',{id,tags:tags.value.split(/[,，]/),note:note.value});toast('Saved');await refresh()});
+  tags.onchange=note.onchange=save;
+  const copy=(label,text)=>el('button',{onclick:act(async()=>{await navigator.clipboard.writeText(text());toast('Copied')})},label);
+  const again=el('button',{title:'Fetch the captions from YouTube again. Your tags and notes stay.',onclick:async()=>{again.disabled=true;again.textContent='Downloading…';try{await api('refetch',{id});await refresh();if(open===id)await read(id);toast('Transcript downloaded again')}catch(e){toast(e.message)}again.disabled=false;again.textContent='Download again'}},'Download again');
+  // The clean version is shown when there is one; the original is always a click away.
+  let original=false,cleaning=false;
+  const lines=()=>v.passages.map(p=>[p.start,original||p.clean==null?p.text:p.clean]).filter(l=>l[1]);
+  const tidy=el('div',{id:'tidy'}),body=el('div');
+  const drawBody=()=>{let hit=null;if(at!=null)for(const l of lines())if(l[0]<=at)hit=l[0];
+    body.replaceChildren(...lines().map(([s,t])=>el('p',{className:s===hit?'now':''},el('a',{href:url(s),target:'_blank',rel:'noopener',title:'Play from here',onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();play(s)}},stamp(s)),el('span',{},t))))};
+  const drawTidy=(...extra)=>tidy.replaceChildren(...(v.cleaned?[
+      el('button',{onclick:()=>{original=!original;drawBody();drawTidy()}},original?'Show clean version':'Show original'),
+      el('button',{onclick:()=>cleanUp()},'Clean up again'),
+      original?'Original captions':'Tidied by Claude. Check the original or the video before quoting.']
+    :[el('button',{onclick:()=>cleanUp()},'Clean up transcript'),'Claude fixes punctuation, mishearings and clutter. The original is kept.']),...extra);
+  const cleanUp=async()=>{if(cleaning)return;cleaning=true;
+    tidy.replaceChildren('Claude is cleaning up the transcript. A long video can take a few minutes. You can carry on using the app.');
+    try{const r=await api('clean',{id});Object.assign(v,await api('video?id='+id));original=false;drawBody();
+      drawTidy(...(r.kept?[el('div',{},`${r.kept} passage${r.kept===1?'':'s'} left as in the original, because the cleaned text did not match closely enough.`)]:[]));
+      if(open!==id)toast('Cleaned up: '+v.title)}
+    catch(e){drawTidy(el('div',{className:'err'},e.message),...(e.setup?[setup()]:[]));if(open!==id)toast(e.message)}
+    cleaning=false};
+  const setup=()=>el('div',{},'This uses your own Claude plan. To set it up once, run these in Terminal, then try again:\n1. ',el('code',{},'brew install --cask claude-code'),'\n2. ',el('code',{},'claude auth login'));
+  const player=el('div',{id:'player',hidden:true}),preview=el('button',{onclick:()=>player.hidden?play(0):stop()},'Preview video');
+  const stop=()=>{player.replaceChildren();player.hidden=true;preview.textContent='Preview video'};
+  const play=s=>{player.replaceChildren(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${s}`,title:'Video preview',allow:'autoplay; encrypted-media; fullscreen; picture-in-picture',referrerPolicy:'strict-origin-when-cross-origin'}));player.hidden=false;player.scrollIntoView({block:'nearest'});preview.textContent='Close video'};
+  const sumBody=el('div'),sum=el('details',{className:'sum',open:!!v.summary},el('summary',{},'Summary'),sumBody);
+  const showSum=t=>sumBody.replaceChildren(t,el('button',{onclick:()=>makeSum()},'Write again'));
+  let busy=false;const makeSum=async()=>{if(busy)return;busy=true;sumBody.replaceChildren('Claude is reading the transcript. This can take up to a minute…');
+    try{v.summary=(await api('summary',{id})).summary;showSum(v.summary)}
+    catch(e){sumBody.replaceChildren(...[e.message,e.setup&&setup(),el('button',{onclick:()=>makeSum()},'Try again')].filter(Boolean))}
+    busy=false};
+  if(v.summary)showSum(v.summary);sum.ontoggle=()=>{if(sum.open&&!v.summary&&!busy&&!sumBody.hasChildNodes())makeSum()};
+  const url=s=>`https://www.youtube.com/watch?v=${id}&t=${s}s`;
+  $('#reader').replaceChildren(el('h2',{},v.title),
+    el('div',{className:'meta'},[v.channel,v.published,stamp(v.duration),v.views!=null?v.views.toLocaleString()+' views':null,v.language,v.status==='ok'?(v.auto_captions?'automatic captions':'human-made captions'):null].filter(Boolean).join(' · ')),
+    el('div',{className:'tools'},v.status==='ok'?[copy('Copy transcript',()=>lines().map(l=>l[1]).join('\n\n')),copy('Copy as Markdown',()=>original?v.markdown_original:v.markdown)]:[],preview,again,el('a',{href:url(0),target:'_blank',rel:'noopener',style:'align-self:center;color:var(--accent)'},'Watch on YouTube')),
+    el('div',{className:'fields'},el('div',{},el('label',{htmlFor:'tags'},'Tags, separated by commas'),tags),el('div',{},el('label',{htmlFor:'note'},'Notes'),note)),
+    player,v.status==='ok'?sum:'',
+    v.passages.length?tidy:'',v.passages.length?body:el('div',{className:'empty'},'This video has no captions on YouTube, so there is no transcript.'));
+  drawTidy();drawBody();
+  const t=$('#reader .now');t?t.scrollIntoView({block:'center'}):$('#reader').scrollTop=0;
+});
+async function refresh(){state=await api('state');$('#old').hidden=state.current===true;drawNav();await search();return state.job}
+
+let polling=false,lastSaved=0;
+function drawJob(j){
+  const box=$('#job');$('#go').disabled=!!j.running;box.hidden=!j.phase;if(!j.phase)return;
+  const done=`${j.saved||0} transcript${j.saved===1?"":"s"} saved`+(j.none?`, ${j.none} without captions`:'')+(j.known?`, ${j.known} already here`:'')+(j.failed?.length?`, ${j.failed.length} failed`:'');
+  const text=j.phase==='listing'?'Finding videos…':j.phase==='fetching'?`${j.done} of ${j.total}. ${done}`:j.phase==='finished'?`Import finished. ${done}.`:`${j.message} ${j.phase==='stopped'?done+'.':''}`;
+  const wasOpen=box.querySelector('details')?.open;
+  box.replaceChildren(...[j.running&&el('progress',j.total?{max:j.total,value:j.done}:{}),el('span',{className:j.phase==='error'?'err':''},text),
+    j.running?el('button',{onclick:act(async()=>{await api('stop',{});toast('Stopping after this video')})},'Stop'):el('button',{onclick:()=>box.hidden=true},'Dismiss'),
+    j.failed?.length&&el('details',{open:!!wasOpen},el('summary',{},'Why some failed'),j.failed.map(f=>el('div',{},`${f.id}: ${f.error}`)))].filter(Boolean));
+}
+async function poll(){
+  if(polling)return;polling=true;
+  try{for(;;){const j=await api('job');drawJob(j);
+    if(!j.running){await refresh();break}
+    if((j.saved||0)!==lastSaved){lastSaved=j.saved||0;state=await api('state');drawNav();if(!$('#q').value&&shown.length<=40)await search()}
+    await new Promise(r=>setTimeout(r,1200))}}
+  catch(e){toast(e.message)}finally{polling=false}}
+$('#add').onsubmit=act(async e=>{e.preventDefault();
+  await api('import',{source:$('#source').value,limit:$('#limit').value||null,kinds:[...document.querySelectorAll('#add [type=checkbox]:checked')].map(x=>x.value)});
+  $('#source').value='';poll()});
+let timer;$('#q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,200)};
+act(async()=>{const j=await refresh();if(j.running)poll()})();
+</script>
+</body>
+</html>
